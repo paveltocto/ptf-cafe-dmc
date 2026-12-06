@@ -7,17 +7,34 @@ authors = [
 ]
 requires-python = ">=3.11,<4"
 dependencies = [
+    "fastapi[standard] (>=0.165.2,<0.166.0)",
+    "streamlit (>=1.68.0,<2.0.0)",
+    "httpx (>=0.29.0,<0.30.0)",
+    "psycopg[binary] (>=3.3.9,<4.0.0)",
+    "alembic (>=1.20.1,<2.0.0)",
+    "mcp[cli] (>=2.3,<3)",
+    "python-dotenv (>=1.2.4,<2.0.0)"
 ]
 
-[tool.poetry]
-package-mode = false
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
 
+[tool.poetry]
+package-mode = false
+
+[tool.poetry.group.rag]
+optional = true
+
 [dependency-groups]
 dev = [
     "pytest (>=9.2.0,<10.0.0)",
-    "ruff (>=0.17.5,<0.18.0)"
+    "ruff (>=0.17.6,<0.18.0)"
 ]
+rag = [
+    "chromadb (>=1.5.9,<2.0.0)"
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

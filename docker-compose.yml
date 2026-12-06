@@ -1,0 +1,21 @@
+# CaféDMC: PostgreSQL para desarrollo local (no usar estas credenciales en producción)
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: cafe-db
+    environment:
+      POSTGRES_USER: cafe
+      POSTGRES_PASSWORD: cafe
+      POSTGRES_DB: cafe
+    ports:
+      - "5433:5432" # puerto de tu máquina : puerto del contenedor
+    volumes:
+      - cafe_datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cafe -d cafe"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  cafe_datos: # los datos sobreviven a "docker compose down"

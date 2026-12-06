@@ -1,38 +1,59 @@
-# Arquitectura — CaféDMC
+# Arquitectura de CaféDMC
 
-## 1. Contexto (C4)
+Diagramas C4 de los dos primeros niveles. Las decisiones de stack están en
+[ADR-0001](adr/0001-stack.md).
+
+## 1. Contexto
+
+Quién usa el sistema y para qué.
 
 ```mermaid
 flowchart LR
-    cliente["Cliente de la cafetería"]
+    cliente["Cliente<br/>de la cafetería"]
     dev["Desarrollador"]
-    ia["Agente IA"]
-    sistema["CaféDMC\n(sistema de pedidos)"]
+    agente["Agente IA"]
+    sistema["CaféDMC<br/>sistema de pedidos"]
 
-    cliente -->|hace pedidos| sistema
-    dev -->|construye y mantiene| sistema
-    ia -->|lee, prueba y modifica| sistema
+    cliente -->|"consulta carta<br/>y pide"| sistema
+    dev -->|"desarrolla<br/>y prueba"| sistema
+    dev -->|"delega tareas"| agente
+    agente -->|"lee, prueba<br/>y modifica"| sistema
 ```
 
-## 2. Contenedores (C4)
+## 2. Contenedores
+
+Piezas que se ejecutan y cómo se comunican.
 
 ```mermaid
 flowchart LR
-    pantalla["Pantalla\n(Streamlit)"]
-    api["API\n(FastAPI)"]
-    catalogo["Contexto: catálogo"]
-    pedidos["Contexto: pedidos"]
-    db[("SQLite")]
-    ia["Agente IA"]
-    mcp["Servidores MCP"]
+    cliente["Cliente"]
+    agente["Agente IA"]
 
-    pantalla -->|HTTP| api
-    api --> catalogo
-    api --> pedidos
-    catalogo -->|SQL parametrizado| db
-    pedidos -->|SQL parametrizado| db
+    subgraph cafedmc["CaféDMC"]
+        ui["Pantalla<br/>Streamlit"]
 
-    ia --> mcp
-    mcp -->|solo lectura| db
-    ia -->|escrituras vía HTTP| api
+        subgraph api["API FastAPI"]
+            catalogo["Catálogo"]
+            pedidos["Pedidos"]
+        end
+
+        mcp["Servidores<br/>MCP"]
+
+        subgraph docker["Docker Compose"]
+            db[("PostgreSQL 17")]
+        end
+    end
+
+    cliente --> ui
+    ui -->|"HTTP/JSON"| api
+    catalogo -->|"SQL"| db
+    pedidos -->|"SQL"| db
+
+    agente --> mcp
+    mcp -->|"SQL<br/>rol solo lectura"| db
+    mcp -->|"HTTP<br/>escrituras"| api
 ```
+
+- El agente nunca escribe directamente en la base de datos: lee con un rol de solo lectura
+  y escribe a través de la API, que aplica las validaciones.
+- Catálogo y pedidos son contextos de la misma API, no servicios separados.
