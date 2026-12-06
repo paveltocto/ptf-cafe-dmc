@@ -90,7 +90,7 @@ El agente resume la ADR-0001 con cafe-archivos y no puede leer .env.
 ### FECHA · S4 · Paso 3 · Rol de solo lectura
 
 ![cafe_lector](img/s4-03-rol-lector.png)
-cafe_lector puede leer, pero PostgreSQL le niega escribir aunque desactive el modo de solo lectura.
+cafe_lector puede leer (8 productos), pero PostgreSQL le niega escribir aunque desactive el modo de solo lectura: solo tiene SELECT sobre 5 tablas.
 
 ### FECHA · S4 · Paso 5 · Ataques bloqueados
 

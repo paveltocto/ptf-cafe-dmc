@@ -38,6 +38,12 @@ No los inventes: se añadirán aquí cuando existan.
 - `cafe-archivos` (`mcp_servers/fs_server.py`): servidor de solo lectura con dos herramientas,
   `listar_archivos` y `leer_archivo`, limitadas a la raíz del proyecto. Bloquea `.env`, `.git`,
   `.venv`, `.chroma`, `logs` y `__pycache__`, y no lee archivos de más de 100 000 bytes.
+- `cafe-db` (`mcp_servers/db_server.py`): solo ejecuta consultas `SELECT` con el rol
+  `cafe_lector` (máximo 50 filas y 5 s por consulta). El esquema está en el recurso
+  `esquema://cafe`. `crear_pedido` no escribe en la base: pasa por la API, así que requiere
+  la API levantada con uvicorn. Todas las llamadas quedan en `logs/auditoria.jsonl`.
+- Los permisos de la base van en migraciones. Cada tabla nueva necesita un
+  `GRANT SELECT` explícito a `cafe_lector`; sin él, `cafe-db` no puede leerla.
 - Probarlo sin agente: `poetry run python scripts/probar_mcp.py mcp_servers/fs_server.py`
   (añade `leer_archivo ruta=AGENTS.md` para llamar a una herramienta).
 - Regenerar la configuración MCP (Claude Code, Antigravity, Gemini CLI y Codex):
