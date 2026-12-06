@@ -47,6 +47,7 @@ poetry run streamlit run ui/streamlit_app.py
 | GET    | `/salud`                   | Comprueba que la API responde                               |
 | GET    | `/productos?categoria=...` | Lista los productos activos, con filtro opcional por categoría |
 | GET    | `/productos/{id}`          | Devuelve un producto (404 si no existe)                     |
+| GET    | `/productos/{id}/disponible?cantidad=N` | Indica si hay stock para N unidades: `{"disponible", "stock"}` |
 | POST   | `/pedidos`                 | Crea un pedido: valida el stock, lo descuenta y calcula el total |
 | GET    | `/pedidos/{id}`            | Devuelve un pedido (404 si no existe)                       |
 

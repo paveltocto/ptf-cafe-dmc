@@ -8,6 +8,7 @@ La base PostgreSQL en Docker llega en la sesión 2. Proyecto gestionado con Poet
 ## 2. Comandos (Poetry)
 
 - Instalar dependencias: `poetry install`
+- Instalar también el RAG (grupo opcional `rag`, con chromadb): `poetry install --with rag`
 - Pruebas: `poetry run pytest -q`
 - Estilo: `poetry run ruff check .`
 
@@ -44,6 +45,9 @@ No los inventes: se añadirán aquí cuando existan.
   la API levantada con uvicorn. Todas las llamadas quedan en `logs/auditoria.jsonl`.
 - Los permisos de la base van en migraciones. Cada tabla nueva necesita un
   `GRANT SELECT` explícito a `cafe_lector`; sin él, `cafe-db` no puede leerla.
+- `cafe-contexto` (`mcp_servers/rag_server.py`): `buscar_codigo` busca por significado en el
+  código y la documentación. Úsalo ANTES de modificar algo que no sabes dónde está.
+- Reindexar tras cambios en código o docs: `poetry run python rag/indexar.py`.
 - Probarlo sin agente: `poetry run python scripts/probar_mcp.py mcp_servers/fs_server.py`
   (añade `leer_archivo ruta=AGENTS.md` para llamar a una herramienta).
 - Regenerar la configuración MCP (Claude Code, Antigravity, Gemini CLI y Codex):

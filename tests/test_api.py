@@ -20,6 +20,24 @@ def test_producto_inexistente(cliente):
     assert cliente.get("/productos/999").status_code == 404
 
 
+def test_disponible_con_poco_stock(cliente):
+    # La torta (id 8) es el producto con menos stock: 20 unidades
+    r = cliente.get("/productos/8/disponible", params={"cantidad": 20})
+    assert r.status_code == 200
+    assert r.json() == {"disponible": True, "stock": 20}
+    r = cliente.get("/productos/8/disponible", params={"cantidad": 21})
+    assert r.json() == {"disponible": False, "stock": 20}
+
+
+def test_disponible_producto_inexistente(cliente):
+    assert cliente.get("/productos/999/disponible", params={"cantidad": 1}).status_code == 404
+
+
+def test_disponible_cantidad_invalida(cliente):
+    assert cliente.get("/productos/8/disponible", params={"cantidad": 0}).status_code == 422
+    assert cliente.get("/productos/8/disponible").status_code == 422
+
+
 def test_crear_pedido_calcula_total(cliente):
     r = cliente.post("/pedidos", json={"cliente_id": 1, "items": [
         {"producto_id": 1, "cantidad": 2}, {"producto_id": 7, "cantidad": 1}]})
