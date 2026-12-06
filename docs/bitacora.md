@@ -60,7 +60,13 @@ La 0002 agrega telefono sin perder datos y se puede revertir con downgrade -1.
 ![Streamlit](img/s2-11-streamlit.png)
 La pantalla crea pedidos solo a través de la API; no toca la base directamente.
 
-**Riesgos aceptados en el MVP (paso 12):** credenciales de desarrollo en docker-compose.yml y como URL por defecto en app/db.py; posible interbloqueo si dos pedidos bloquean los mismos productos en distinto orden (FOR UPDATE en app/pedidos.py); el dinero sale de la API como float aunque la base usa NUMERIC(10,2); GET /pedidos/{id} aún sin prueba; el downgrade de la 0002 borra los teléfonos guardados; detalle_pedido.producto_id sin índice; pedidos sin autenticación ni control de dueño; PEDIDOS descuenta stock directamente en la tabla de CATÁLOGO.
+**Riesgos aceptados en el MVP (paso 12):** credenciales de desarrollo en docker-compose.yml, y además, de más a menos graves:
+
+1. **Concurrencia · bloqueo mutuo** (app/pedidos.py:19-24): el `FOR UPDATE` bloquea productos en el orden en que llegan; dos pedidos simultáneos [A, B] y [B, A] se esperan entre sí y uno termina en 500. Mitigación: bloquear siempre en orden de id.
+2. **Datos · dinero como float** (app/pedidos.py:41, app/modelos.py:9 y 27): la base y el cálculo usan importes exactos, pero la respuesta los convierte a `float` y puede redondear mal los céntimos.
+3. **Regla de AGENTS.md · endpoint sin prueba** (app/pedidos.py:44-50): `GET /pedidos/{pedido_id}` no tiene ninguna prueba.
+4. **Migraciones** (alembic/versions/0002:29 y 0001:61): el downgrade de la 0002 borra los teléfonos guardados; `detalle_pedido.producto_id` no tiene índice (se añadiría en una migración 0003).
+5. **Seguridad · sin login ni dueño** (app/pedidos.py:12-15 y 44-46, app/db.py:10): cualquiera puede crear pedidos a nombre de otro cliente o leer pedidos probando ids, y db.py trae una URL con contraseña por defecto.
 
 ## Sesión 3 · Servidor MCP de archivos
 
