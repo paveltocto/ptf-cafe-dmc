@@ -29,4 +29,16 @@ No los inventes: se añadirán aquí cuando existan.
 - Cada endpoint tiene al menos una prueba en `tests/`.
 - Cada cambio de esquema de la base de datos es una migración. Nunca alteres el esquema a mano.
 - No leas, muestres ni modifiques `.env` ni otros archivos de secretos.
+- MCP: usamos el SDK oficial `mcp` serie 2.x (`"mcp[cli]>=2.3,<3"`). Importa el servidor con
+  `from mcp.server import MCPServer`. No uses `mcp.server.fastmcp` ni `FastMCP`: son de la 1.x.
 - Antes de terminar un cambio, `poetry run pytest -q` y `poetry run ruff check .` deben pasar.
+
+## 5. Herramientas MCP
+
+- `cafe-archivos` (`mcp_servers/fs_server.py`): servidor de solo lectura con dos herramientas,
+  `listar_archivos` y `leer_archivo`, limitadas a la raíz del proyecto. Bloquea `.env`, `.git`,
+  `.venv`, `.chroma`, `logs` y `__pycache__`, y no lee archivos de más de 100 000 bytes.
+- Probarlo sin agente: `poetry run python scripts/probar_mcp.py mcp_servers/fs_server.py`
+  (añade `leer_archivo ruta=AGENTS.md` para llamar a una herramienta).
+- Regenerar la configuración MCP (Claude Code, Antigravity, Gemini CLI y Codex):
+  `poetry run python scripts/configurar_mcp.py`.
