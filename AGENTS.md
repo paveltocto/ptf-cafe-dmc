@@ -2,18 +2,33 @@
 
 ## 1. Qué es el sistema
 
-Sistema de pedidos de una cafetería: API en FastAPI y pantalla en Streamlit.
-La base PostgreSQL en Docker llega en la sesión 2. Proyecto gestionado con Poetry (package-mode = false).
+Sistema de pedidos de una cafetería: API en FastAPI, pantalla en Streamlit y base PostgreSQL 17
+en Docker (contenedor `cafe-db`, puerto 5433 de tu máquina). Migraciones con Alembic.
+Proyecto gestionado con Poetry (package-mode = false).
 
-## 2. Comandos (Poetry)
+## 2. Comandos
 
-- Instalar dependencias: `poetry install`
-- Instalar también el RAG (grupo opcional `rag`, con chromadb): `poetry install --with rag`
-- Pruebas: `poetry run pytest -q`
+Puesta en marcha desde un clon limpio, en este orden y desde la raíz del repo:
+
+1. Variables de entorno: `cp .env.example .env` (la migración del rol `cafe_lector` lee
+   `CAFE_LECTOR_PASSWORD` de ahí).
+2. Levantar PostgreSQL: `docker compose up -d` (espera a que `docker compose ps` muestre
+   `healthy`). Si otro proyecto ya usa el nombre `cafe-db` o el puerto 5433, páralo antes.
+3. Instalar dependencias: `poetry install` (con el RAG, grupo opcional `rag` con chromadb:
+   `poetry install --with rag`). Desactiva antes cualquier virtualenv activo (`deactivate`):
+   si no, Poetry instala en él en lugar de crear `.venv` en el proyecto.
+4. Aplicar las migraciones: `poetry run alembic upgrade head`
+5. Cargar los datos de prueba: `poetry run python -m scripts.sembrar_datos`
+   (añade `--reset` para vaciar las tablas y recargarlas).
+
+Otros comandos:
+
+- Pruebas: `poetry run pytest -q` (necesitan PostgreSQL levantado; crean y usan una base
+  aparte, `cafe_test`, y no tocan `cafe`).
 - Estilo: `poetry run ruff check .`
-
-Todavía no hay comandos para levantar la API, la pantalla o la base de datos.
-No los inventes: se añadirán aquí cuando existan.
+- API en `http://127.0.0.1:8000`: `poetry run uvicorn app.main:app --reload`
+- Pantalla: `poetry run streamlit run ui/streamlit_app.py`
+- Parar la base: `docker compose down` (conserva los datos); `docker compose down -v` los borra.
 
 ## 3. Arquitectura
 
