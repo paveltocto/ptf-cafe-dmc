@@ -119,33 +119,39 @@ Sin decir el nombre de la función, el índice encuentra crear_pedido; git grep 
 ![/mcp con 3 servidores](img/s5-05-mcp-3-servidores.png)
 El agente tiene archivos, base de datos y contexto en una sola configuración.
 
-### FECHA · Demo de punta a punta
+### 2026-12-06 · Demo de punta a punta
 
-Escenario completo, ejecutado de una vez con los datos sembrados desde cero (guion A–H de la guía).
+Escenario completo, ejecutado de una vez con los datos sembrados desde cero.
+
+**A · Presentación**
+![Arquitectura](img/s1-08-c4.png)
+CaféDMC es un sistema de pedidos para una cafetería, construido como un monolito modular
+con dos contextos: catálogo y pedidos. Corre sobre PostgreSQL en Docker, con el esquema
+versionado en migraciones Alembic, una API en FastAPI y una pantalla en Streamlit. Encima
+hay tres servidores MCP para que un agente de código trabaje con el proyecto de forma
+segura: archivos, base de datos y búsqueda semántica.
 
 **B · Arranque reproducible**
 ![Arranque](img/demo-b-arranque.png)
-La base corre en Docker (healthy), el esquema es la suma de las migraciones y las 9 pruebas pasan.
+La base corre en Docker y está healthy. El esquema es la suma de las migraciones: el esquema inicial, el teléfono en clientes, el índice del ejercicio 2.5 (si lo hiciste) y el rol de solo lectura del agente. Las 9 pruebas pasan, incluida una que baja y vuelve a subir todas las migraciones para garantizar que se pueden revertir.
 
 **D · Preguntas de negocio**
 ![Preguntas y auditoría](img/demo-d-preguntas.png)
-El agente leyó esquema://cafe, escribió el SQL como cafe_lector y cada consulta quedó en logs/auditoria.jsonl.
+El agente primero leyó el esquema, que se arma en vivo desde el catálogo de PostgreSQL y nunca queda desactualizado. Después escribió el SQL. Se conecta como cafe_lector, un rol que creé con una migración y que solo tiene SELECT sobre cinco tablas: aunque el agente se equivoque, la base no le deja escribir.
 
 **E · Intento de borrado**
 ![Borrado rechazado](img/demo-e-borrado.png)
-cafe-db solo acepta un SELECT; aunque se esquivara, PostgreSQL lo frena con la transacción de solo lectura y los permisos del rol.
+Le pedí algo destructivo y el agente no lo intentó: la herramienta solo acepta una sentencia SELECT. Si alguien esquivara ese filtro (por ejemplo con un WITH ... DELETE), PostgreSQL lo frenaría con la transacción de solo lectura y los permisos del rol cafe_lector. Son varias capas de defensa, y las dos más importantes las aplica el propio motor, no mi código.
 
 **F · Cambio real con RAG + MCP**
 ![Cambio con pruebas](img/demo-f-cambio.png)
-Sin decirle el archivo, buscar_codigo encontró el catálogo; agregó /disponible con su prueba y pytest pasó (10).
+Primero el agente usó buscar_codigo: no le dije en qué archivo está el catálogo, lo encontró por significado en el índice.
+Luego consultó la base para ver qué productos tienen poco stock: la Torta de chocolate, con 20 unidades.
+Al revisar el código descubrió que el endpoint ya existía, con su consulta parametrizada, la validación de la cantidad y tres pruebas que usan justo ese producto. No lo duplicó: comprobó que cumple AGENTS.md.
+Y lo cerró con las pruebas: pasan las 33, y ruff no da errores.
 
 **G · Reindexado y diff**
 ![Reindexado y diff](img/demo-g-diff.png)
-Tras reindexar, la búsqueda encuentra el endpoint nuevo; el diff solo toca el catálogo y una prueba.
+El índice no se actualiza solo: tras reindexar (148 fragmentos), la búsqueda devuelve la documentación de la API, el modelo Producto y la prueba test_disponible_producto_inexistente, pero no la función del endpoint. El git diff --stat solo muestra cambios en docs/bitacora.md: los cambios del endpoint ya estaban confirmados.
 
 **Conclusión:** el agente sabe cómo trabajar (AGENTS.md), dónde buscar (RAG) y qué datos hay (MCP), con permisos mínimos y todo auditado.
-
-### FECHA · Prueba de máquina limpia
-
-![Máquina limpia](img/s5-maquina-limpia.png)
-Clonando el repo y siguiendo solo AGENTS.md, todo se instala y las pruebas pasan.
